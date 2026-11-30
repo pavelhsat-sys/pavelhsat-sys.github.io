@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCOPE Study — Mapping Schistosomiasis Risk From the Sky</title>
+<meta name="description" content="Drone-assisted mapping of schistosomiasis snail habitat near the Oyan River Dam, Nigeria — Harvard GAMI / Project Prana SCOPE Study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0908;
+    --bg-2:#120f0c;
+    --ink:#f3ede4;
+    --ink-dim:#a89f92;
+    --gold:#d9a35a;
+    --gold-bright:#f0c484;
+    --line:rgba(217,163,90,0.18);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+    cursor:default;
+  }
+  ::selection{background:var(--gold);color:#0a0908;}
+
+  h1,h2,h3,.serif{font-family:'Fraunces',serif;}
+
+  a{color:inherit;text-decoration:none;}
+
+  .noise{
+    position:fixed;inset:0;z-index:999;pointer-events:none;opacity:0.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* cursor glow */
+  .cursor-glow{
+    position:fixed;width:500px;height:500px;border-radius:50%;
+    background:radial-gradient(circle, rgba(217,163,90,0.08) 0%, transparent 70%);
+    pointer-events:none;z-index:1;transform:translate(-50%,-50%);
+    transition:opacity .3s ease;
+  }
+
+  /* nav */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:28px clamp(24px,5vw,72px);
+    mix-blend-mode:difference;
+  }
+  .nav-mark{font-family:'Fraunces',serif;font-size:1.05rem;letter-spacing:0.02em;}
+  .nav-links{display:flex;gap:clamp(16px,3vw,40px);font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;}
+  .nav-links a{opacity:0.7;transition:opacity .25s ease;position:relative;}
+  .nav-links a:hover{opacity:1;}
+
+  section{position:relative;padding:min(14vh,140px) clamp(24px,6vw,90px);}
+
+  /* HERO */
+  .hero{
+    min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+    position:relative;padding-top:0;
+  }
+  .hero-eyebrow{
+    font-size:0.78rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--gold);
+    margin-bottom:28px;display:flex;align-items:center;gap:12px;
+  }
+  .hero-eyebrow::before{content:'';width:34px;height:1px;background:var(--gold);display:inline-block;}
+  .hero h1{
+    font-size:clamp(2.6rem,7.2vw,6.4rem);line-height:0.98;font-weight:500;
+    max-width:16ch;letter-spacing:-0.01em;
+  }
+  .hero h1 em{font-style:italic;font-weight:300;color:var(--gold-bright);}
+  .hero-sub{
+    margin-top:36px;max-width:46ch;color:var(--ink-dim);font-size:clamp(1rem,1.4vw,1.2rem);line-height:1.7;
+  }
+  .hero-meta{
+    margin-top:64px;display:flex;gap:clamp(28px,5vw,64px);flex-wrap:wrap;
+  }
+  .hero-meta div{border-left:1px solid var(--line);padding-left:16px;}
+  .hero-meta .num{font-family:'Fraunces',serif;font-size:1.6rem;color:var(--gold-bright);display:block;}
+  .hero-meta .lbl{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-dim);}
+
+  .scroll-cue{
+    position:absolute;bottom:48px;left:clamp(24px,6vw,90px);
+    display:flex;align-items:center;gap:10px;font-size:0.72rem;
+    letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-dim);
+  }
+  .scroll-line{width:1px;height:42px;background:linear-gradient(var(--gold),transparent);
+    animation:scrollpulse 2.4s ease-in-out infinite;}
+  @keyframes scrollpulse{0%,100%{opacity:.3;}50%{opacity:1;}}
+
+  /* grain-y section divider */
+  .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);width:100%;}
+
+  /* section heading pattern */
+  .kicker{
+    font-size:0.76rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);
+    margin-bottom:18px;
+  }
+  .sec-title{font-size:clamp(1.9rem,4vw,3.2rem);font-weight:500;max-width:20ch;line-height:1.08;margin-bottom:28px;}
+  .lede{color:var(--ink-dim);max-width:62ch;font-size:1.08rem;line-height:1.8;}
+
+  /* INTRO */
+  .intro-grid{display:grid;grid-template-columns:1fr;gap:40px;margin-top:20px;}
+
+  /* PIPELINE */
+  .pipeline{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:1px;background:var(--line);margin-top:56px;border:1px solid var(--line);
+  }
+  .pipe-step{
+    background:var(--bg);padding:40px 28px;position:relative;overflow:hidden;
+    transition:background .4s ease;
+  }
+  .pipe-step::before{
+    content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(217,163,90,0.08),transparent 60%);
+    opacity:0;transition:opacity .4s ease;
+  }
+  .pipe-step:hover::before{opacity:1;}
+  .pipe-step:hover{background:#13100d;}
+  .pipe-num{font-family:'Fraunces',serif;font-size:0.85rem;color:var(--gold);margin-bottom:22px;display:block;}
+  .pipe-step h3{font-size:1.25rem;font-weight:500;margin-bottom:12px;}
+  .pipe-step p{font-size:0.92rem;color:var(--ink-dim);line-height:1.6;}
+
+  /* ML / image showcase */
+  .showcase{margin-top:64px;}
+  .showcase-img-wrap{
+    position:relative;border-radius:2px;overflow:hidden;border:1px solid var(--line);
+    margin-bottom:28px;
+  }
+  .showcase-img-wrap img{
+    width:100%;display:block;filter:saturate(0.92) contrast(1.05);
+    transform:scale(1.02);transition:transform 1.2s cubic-bezier(.16,1,.3,1),filter .6s ease;
+  }
+  .showcase-img-wrap:hover img{transform:scale(1.0);filter:saturate(1.05) contrast(1.08);}
+  .showcase-img-wrap .tag{
+    position:absolute;top:16px;left:16px;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;
+    background:rgba(10,9,8,0.75);backdrop-filter:blur(6px);padding:7px 12px;border:1px solid var(--line);
+    color:var(--gold-bright);z-index:2;
+  }
+  .stat-row{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:28px;margin-top:36px;
+    border-top:1px solid var(--line);padding-top:32px;
+  }
+  .stat-row .num{font-family:'Fraunces',serif;font-size:2.4rem;color:var(--gold-bright);display:block;line-height:1;}
+  .stat-row .lbl{font-size:0.82rem;color:var(--ink-dim);margin-top:10px;display:block;}
+
+  /* villages / phases */
+  .two-col{display:grid;grid-template-columns:1fr;gap:72px;margin-top:20px;}
+  @media(min-width:860px){.two-col{grid-template-columns:1fr 1fr;}}
+  .village-list{list-style:none;margin-top:28px;}
+  .village-list li{
+    padding:18px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;
+    font-size:1.05rem;transition:padding-left .3s ease;
+  }
+  .village-list li:hover{padding-left:12px;color:var(--gold-bright);}
+  .village-list li span{color:var(--ink-dim);font-size:0.78rem;letter-spacing:0.05em;}
+
+  .phase{display:flex;gap:22px;padding:22px 0;border-bottom:1px solid var(--line);}
+  .phase .ph-id{font-family:'Fraunces',serif;color:var(--gold);font-size:1.1rem;min-width:52px;}
+  .phase h4{font-size:1rem;font-weight:600;margin-bottom:6px;}
+  .phase p{font-size:0.9rem;color:var(--ink-dim);line-height:1.6;}
+
+  /* partners marquee-ish grid */
+  .partners{margin-top:56px;}
+  .partner-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;
+    background:var(--line);border:1px solid var(--line);
+  }
+  .partner-cell{
+    background:var(--bg);padding:26px 24px;font-size:0.92rem;color:var(--ink-dim);
+    transition:all .35s ease;position:relative;
+  }
+  .partner-cell:hover{background:#14110d;color:var(--ink);}
+  .partner-cell b{display:block;color:var(--ink);font-weight:500;margin-bottom:4px;font-size:0.95rem;}
+
+  /* role / closing */
+  .role-block{max-width:68ch;margin-top:24px;}
+  .role-block p{font-size:1.1rem;line-height:1.85;color:var(--ink-dim);}
+  .role-block p+p{margin-top:20px;}
+
+  footer{
+    padding:70px clamp(24px,6vw,90px) 48px;border-top:1px solid var(--line);
+    display:flex;flex-direction:column;gap:18px;
+  }
+  footer .foot-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:24px;}
+  footer h3{font-size:1.6rem;font-weight:500;max-width:18ch;}
+  footer .disc{font-size:0.82rem;color:var(--ink-dim);max-width:60ch;line-height:1.6;font-style:italic;}
+  footer .byline{font-size:0.78rem;color:var(--ink-dim);letter-spacing:0.04em;}
+
+  .reveal{opacity:0;transform:translateY(28px);}
+
+  .magnetic-btn{
+    display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);
+    padding:14px 26px;font-size:0.82rem;letter-spacing:0.08em;text-transform:uppercase;
+    margin-top:40px;position:relative;overflow:hidden;transition:border-color .3s ease,color .3s ease;
+  }
+  .magnetic-btn::before{
+    content:'';position:absolute;inset:0;background:var(--gold);transform:translateY(100%);
+    transition:transform .4s cubic-bezier(.16,1,.3,1);z-index:-1;
+  }
+  .magnetic-btn:hover{border-color:var(--gold);color:#0a0908;}
+  .magnetic-btn:hover::before{transform:translateY(0);}
+
+  @media(max-width:640px){
+    nav{flex-direction:column;align-items:flex-start;gap:10px;padding:20px 24px;}
+    .nav-links{gap:16px;font-size:0.68rem;flex-wrap:wrap;}
+    .hero{padding-top:110px;}
+    .stat-row{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="cursor-glow" id="glow"></div>
+
+<nav>
+  <a href="#top" class="nav-mark">SCOPE // Pavelh Sathis</a>
+  <div class="nav-links">
+    <a href="#mapping">Mapping</a>
+    <a href="#study">Study</a>
+    <a href="#partners">Partners</a>
+    <a href="#role">Role</a>
+  </div>
+</nav>
+
+<section class="hero" id="top">
+  <div class="hero-eyebrow">SCOPE Study · Project Prana × Harvard GAMI</div>
+  <h1>Mapping <em>schistosomiasis risk</em> from the sky.</h1>
+  <p class="hero-sub">Drone photogrammetry, ArcGIS digitization, and machine learning — used to find where disease-carrying snails live along the Oyan River Dam, Ogun State, Nigeria, before the next outbreak does.</p>
+  <div class="hero-meta">
+    <div><span class="num">4</span><span class="lbl">Villages surveyed</span></div>
+    <div><span class="num">58m+</span><span class="lbl">Drone altitude</span></div>
+    <div><span class="num">7</span><span class="lbl">Partner institutions</span></div>
+  </div>
+  <div class="scroll-cue"><div class="scroll-line"></div>Scroll</div>
+</section>
+
+<div class="rule"></div>
+
+<section id="intro">
+  <div class="kicker">The problem</div>
+  <h2 class="sec-title reveal">A disease you catch from water, carried by snails you can't see from the ground.</h2>
+  <p class="lede reveal">Schistosomiasis spreads when people wade, wash, or farm in water where infected freshwater snails live. Those snails cluster on specific aquatic vegetation — which means the risk isn't spread evenly across a river. It's concentrated in patches. The SCOPE Study exists to find those patches from above, map them precisely, and eventually teach a model to find them without a human in a canoe at all.</p>
+</section>
+
+<section id="mapping">
+  <div class="kicker">01 — Workflow</div>
+  <h2 class="sec-title reveal">How a site gets mapped</h2>
+  <p class="lede reveal">Every survey site moves through the same four-stage pipeline, from the field to a classified map.</p>
+  <div class="pipeline">
+    <div class="pipe-step reveal">
+      <span class="pipe-num">01</span>
+      <h3>Fly</h3>
+      <p>A DJI Mavic Air 2 flies an automated lawnmower pattern via Dronelink, 58m+ altitude, covering up to 50m either side of each water-access point.</p>
+    </div>
+    <div class="pipe-step reveal">
+      <span class="pipe-num">02</span>
+      <h3>Reconstruct</h3>
+      <p>Hundreds of overlapping frames are stitched into a single high-resolution orthomosaic using WebODM.</p>
+    </div>
+    <div class="pipe-step reveal">
+      <span class="pipe-num">03</span>
+      <h3>Digitize</h3>
+      <p>In ArcGIS Pro, vegetation and surface types are hand-traced into polygons — emergent vegetation, submergent vegetation, loamy soil, trash.</p>
+    </div>
+    <div class="pipe-step reveal">
+      <span class="pipe-num">04</span>
+      <h3>Quantify</h3>
+      <p>Polygon area is combined with ground-truth snail counts to compute Percent Habitat Cover and a site-level risk estimate.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ml">
+  <div class="kicker">02 — Machine learning</div>
+  <h2 class="sec-title reveal">Teaching a model to see habitat</h2>
+  <p class="lede reveal">Manual digitization doesn't scale to an entire river system. My focus is training a U-Net semantic segmentation model — building on Stanford's DeLeo Lab schisto-vegetation work — to classify vegetation type directly from drone orthomosaics, then validating it against the hand-annotated ArcGIS maps below.</p>
+
+  <div class="showcase">
+    <div class="showcase-img-wrap reveal">
+      <span class="tag">Raw field tile — Apojola</span>
+      <img src="apojola-annotation-2.jpg" alt="Raw drone orthomosaic tile of the Apojola survey site showing water and vegetation" loading="lazy">
+    </div>
+    <div class="showcase-img-wrap reveal">
+      <span class="tag">Digitized · ArcGIS polygons</span>
+      <img src="apojola-annotation-1.jpg" alt="Digitized ArcGIS map of the Apojola site with polygon outlines classifying emergent and submergent vegetation" loading="lazy">
+    </div>
+  </div>
+
+  <div class="stat-row reveal">
+    <div><span class="num">141</span><span class="lbl">Polygons traced</span></div>
+    <div><span class="num">66%</span><span class="lbl">Emergent veg. — 11,836 m²</span></div>
+    <div><span class="num">34%</span><span class="lbl">Submergent veg. — 5,997 m²</span></div>
+  </div>
+</section>
+
+<section id="study">
+  <div class="kicker">03 — Study design</div>
+  <h2 class="sec-title reveal">Four villages, three phases</h2>
+  <div class="two-col">
+    <div class="reveal">
+      <p class="lede" style="margin-bottom:0;">Stratified random sampling selects 15–16 sites per village from GPS-mapped candidate points near the Oyan reservoir.</p>
+      <ul class="village-list">
+        <li>Imala Odo <span>Village site</span></li>
+        <li>Apojola <span>Village site</span></li>
+        <li>Ibaro <span>Village site</span></li>
+        <li>Abule Titun <span>Village site</span></li>
+      </ul>
+    </div>
+    <div class="reveal">
+      <div class="phase">
+        <span class="ph-id">01</span>
+        <div><h4>Pilot mapping</h4><p>Jul–Aug 2026 — drone mapping, malacological survey, and qualitative community assessment.</p></div>
+      </div>
+      <div class="phase">
+        <span class="ph-id">02</span>
+        <div><h4>ML model development</h4><p>2026–2027 — training and validating the segmentation model against field data.</p></div>
+      </div>
+      <div class="phase">
+        <span class="ph-id">03</span>
+        <div><h4>Satellite feasibility</h4><p>TBD — extending the model to remote-sensing imagery for seasonality monitoring at scale.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="partners">
+  <div class="kicker">04 — Collaboration</div>
+  <h2 class="sec-title reveal">Partners</h2>
+  <p class="lede reveal">Led by Health In Your Hands (HIYH) Diagnostics / Project Prana Foundation, under Harvard GAMI, in collaboration with a multi-institution research network.</p>
+  <div class="partner-grid reveal">
+    <div class="partner-cell"><b>Harvard GHIL</b>Global Health Innovation Lab</div>
+    <div class="partner-cell"><b>UTHealth Houston</b>McGovern Medical School</div>
+    <div class="partner-cell"><b>Ifakara Health Institute</b>Tanzania — IRB oversight</div>
+    <div class="partner-cell"><b>Stanford Woods Institute</b>DeLeo Lab — ML precedent</div>
+    <div class="partner-cell"><b>University of Washington</b>Research collaborator</div>
+    <div class="partner-cell"><b>PI — Cristina Salas</b>Principal Investigator</div>
+    <div class="partner-cell"><b>Dr. Olubukola Adelakun</b>Snail &amp; zoonotic disease advisor</div>
+  </div>
+</section>
+
+<section id="role">
+  <div class="kicker">05 — My role</div>
+  <h2 class="sec-title reveal">What I'm actually doing</h2>
+  <div class="role-block reveal">
+    <p>I work on the machine learning side of the pipeline — training and testing a U-Net segmentation model against the hand-digitized ArcGIS maps, and benchmarking our approach against published vegetation-classification studies to see where it over- or under-calls habitat.</p>
+    <p>The long-term goal is a model that can be pointed at satellite imagery instead of drone footage, turning a labor-intensive field survey into something that can track habitat change across an entire watershed over time.</p>
+  </div>
+  <a href="https://github.com/deleo-lab/schisto-vegetation" target="_blank" rel="noopener" class="magnetic-btn reveal">View the research repo ↗</a>
+</section>
+
+<footer>
+  <div class="foot-top">
+    <h3>SCOPE Study — Project Prana × Harvard GAMI</h3>
+    <div class="byline">Built by Pavelh Sathis</div>
+  </div>
+  <div class="rule"></div>
+  <p class="disc">This page reflects the author's individual contribution and understanding of the SCOPE Study. It is not an official publication of Harvard GAMI, Project Prana, or Health In Your Hands Diagnostics.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.13/lenis.min.js"></script>
+<script>
+(function(){
+  // Safety net: if any CDN script failed (blocked, offline, slow network),
+  // force all content visible immediately instead of leaving the page blank.
+  function revealAllNow(){
+    document.querySelectorAll('.reveal').forEach(function(el){
+      el.style.opacity = 1; el.style.transform = 'none';
+    });
+  }
+
+  var hasGSAP = typeof window.gsap !== 'undefined';
+  var hasScrollTrigger = hasGSAP && typeof window.ScrollTrigger !== 'undefined';
+  var hasLenis = typeof window.Lenis !== 'undefined';
+
+  if(!hasGSAP || !hasScrollTrigger){
+    revealAllNow();
+    return; // no animation library available — static fallback is enough
+  }
+
+  try{
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Smooth scroll (optional enhancement — page works fine without it)
+    var lenis = null;
+    if(hasLenis){
+      lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+      function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
+      requestAnimationFrame(raf);
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(function(time){ lenis.raf(time*1000); });
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    // Reveal on scroll
+    document.querySelectorAll('.reveal').forEach(function(el){
+      gsap.to(el, {
+        opacity:1, y:0, duration:1, ease:'power3.out',
+        scrollTrigger:{ trigger: el, start:'top 88%' }
+      });
+    });
+
+    // Hero entrance
+    gsap.from('.hero-eyebrow, .hero h1, .hero-sub, .hero-meta, .scroll-cue', {
+      opacity:0, y:24, duration:1, stagger:0.12, ease:'power3.out', delay:0.1
+    });
+
+    // Cursor glow follow (desktop only)
+    var glow = document.getElementById('glow');
+    if(window.matchMedia('(hover: hover)').matches){
+      window.addEventListener('mousemove', function(e){
+        gsap.to(glow, {x:e.clientX, y:e.clientY, duration:0.6, ease:'power3.out'});
+      });
+    } else if(glow){
+      glow.style.display = 'none';
+    }
+
+    // Nav link smooth-scroll
+    document.querySelectorAll('nav a[href^="#"]').forEach(function(a){
+      a.addEventListener('click', function(e){
+        e.preventDefault();
+        var target = document.querySelector(a.getAttribute('href'));
+        if(target){
+          if(lenis) lenis.scrollTo(target, {offset:-20});
+          else target.scrollIntoView({behavior:'smooth'});
+        }
+      });
+    });
+
+    // Belt-and-suspenders: if a ScrollTrigger somehow never fires (e.g. very
+    // short page, resize edge case), make sure nothing stays stuck hidden.
+    setTimeout(function(){
+      ScrollTrigger.refresh();
+    }, 300);
+  }catch(err){
+    console.error('Animation setup failed, falling back to static view:', err);
+    revealAllNow();
+  }
+
+  // Final guarantee: even if everything above succeeded but something is
+  // still invisible after a reasonable delay (slow device, layout thrash),
+  // never leave real content permanently hidden.
+  window.addEventListener('load', function(){
+    setTimeout(revealAllNow, 4000);
+  });
+})();
+</script>
+</body>
+</html>
