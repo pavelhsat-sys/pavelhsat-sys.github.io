@@ -176,7 +176,23 @@
   .tip-risk{font-size:0.84rem;color:var(--ink);display:block;}
   .tip-risk strong{color:var(--gold-bright);font-weight:600;}
   .tip-note{font-size:0.65rem;color:var(--ink-dim);display:block;margin-top:8px;letter-spacing:0.02em;line-height:1.4;}
-  .hotspot-legend{font-size:0.78rem;color:var(--ink-dim);margin-top:-8px;margin-bottom:28px;line-height:1.6;max-width:62ch;}
+  .hotspot-legend{font-size:0.78rem;color:var(--ink-dim);margin-top:-8px;margin-bottom:28px;line-height:1.6;max-width:68ch;}
+
+  /* ground-truth hotspots (real digitized data, not a model prediction) — cooler accent to read as distinct from the gold "prediction" demo */
+  .hotspot-truth{
+    background:rgba(154,180,196,0.02);
+    box-shadow:0 0 0 1px rgba(154,180,196,0.16);
+  }
+  .hotspot-truth:hover{
+    background:rgba(154,180,196,0.14);
+    box-shadow:0 0 0 1.5px rgba(154,180,196,0.65), 0 0 28px rgba(154,180,196,0.28);
+  }
+  .hotspot-truth .tip{width:252px;}
+  .hotspot.tip-below .tip{bottom:auto;top:calc(100% + 12px);transform:translateX(-50%) translateY(-6px);}
+  .hotspot.tip-below:hover .tip{transform:translateX(-50%) translateY(0);}
+  .hotspot.tip-below .tip::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:rgba(10,9,8,0.94);}
+  .hotspot-truth .tip-type{color:#b9cfdd;}
+  .hotspot-truth .tip-risk{color:var(--ink-dim);font-size:0.78rem;letter-spacing:0.02em;}
   .stat-row{
     display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:28px;margin-top:36px;
     border-top:1px solid var(--line);padding-top:32px;
@@ -335,12 +351,28 @@
         <div class="tip"><span class="tip-type">Submergent vegetation</span><span class="tip-risk">Predicted schisto risk: <strong>88%</strong></span><span class="tip-note">Demo prediction — model still in training (Phase 2)</span></div>
       </div>
     </div>
-    <div class="showcase-img-wrap reveal">
+    <div class="showcase-img-wrap reveal hotspot-demo">
       <span class="tag">Digitized · ArcGIS polygons</span>
+      <span class="tag tag-hint">Hover a polygon ↝</span>
       <div class="img-clip"><img src="apojola-annotation-1.jpg" alt="Digitized ArcGIS map of the Apojola site with polygon outlines classifying emergent and submergent vegetation" loading="lazy"></div>
+      <div class="hotspot hotspot-truth tip-below" style="left:73%;top:0%;width:17%;height:23%;border-radius:40% 60% 45% 55%/55% 45% 60% 40%;">
+        <div class="tip"><span class="tip-type">Hand-digitized polygon</span><span class="tip-risk">ArcGIS Pro · Freehand tool</span><span class="tip-note">Class_value coding: 1 emergent, 2 submergent, 3 loamy soil, 4 trash. One of 141 polygons traced across the Apojola site — 66% emergent veg. (11,836 m²), 34% submergent veg. (5,997 m²).</span></div>
+      </div>
+      <div class="hotspot hotspot-truth" style="left:60%;top:28%;width:12%;height:18%;border-radius:50%;">
+        <div class="tip"><span class="tip-type">Hand-digitized polygon</span><span class="tip-risk">ArcGIS Pro · Freehand tool</span><span class="tip-note">Class_value coding: 1 emergent, 2 submergent, 3 loamy soil, 4 trash. One of 141 polygons traced across the Apojola site — 66% emergent veg. (11,836 m²), 34% submergent veg. (5,997 m²).</span></div>
+      </div>
+      <div class="hotspot hotspot-truth" style="left:64%;top:56%;width:5%;height:8%;border-radius:50%;">
+        <div class="tip"><span class="tip-type">Hand-digitized polygon</span><span class="tip-risk">ArcGIS Pro · Freehand tool</span><span class="tip-note">Class_value coding: 1 emergent, 2 submergent, 3 loamy soil, 4 trash. One of 141 polygons traced across the Apojola site — 66% emergent veg. (11,836 m²), 34% submergent veg. (5,997 m²).</span></div>
+      </div>
+      <div class="hotspot hotspot-truth" style="left:41%;top:50%;width:19%;height:30%;border-radius:45% 55% 50% 50%/50% 45% 55% 50%;">
+        <div class="tip"><span class="tip-type">Hand-digitized polygon</span><span class="tip-risk">ArcGIS Pro · Freehand tool</span><span class="tip-note">Class_value coding: 1 emergent, 2 submergent, 3 loamy soil, 4 trash. One of 141 polygons traced across the Apojola site — 66% emergent veg. (11,836 m²), 34% submergent veg. (5,997 m²).</span></div>
+      </div>
+      <div class="hotspot hotspot-truth" style="left:33%;top:81%;width:6%;height:12%;border-radius:50%;">
+        <div class="tip"><span class="tip-type">Hand-digitized polygon</span><span class="tip-risk">ArcGIS Pro · Freehand tool</span><span class="tip-note">Class_value coding: 1 emergent, 2 submergent, 3 loamy soil, 4 trash. One of 141 polygons traced across the Apojola site — 66% emergent veg. (11,836 m²), 34% submergent veg. (5,997 m²).</span></div>
+      </div>
     </div>
   </div>
-  <p class="hotspot-legend reveal">Hover the vegetation clusters above for a demo of the classification + risk-scoring UI. The segmentation model (U-Net) is still in training — these percentages are illustrative, not live predictions.</p>
+  <p class="hotspot-legend reveal">Left: hover a vegetation cluster for a demo of the model's classification + risk-scoring UI (the U-Net is still in training — these percentages are illustrative, not live predictions). Right: hover a hand-traced polygon to see the real ArcGIS digitization method and site-wide totals — this is the actual ground truth the model is trained against.</p>
 
   <div class="stat-row reveal">
     <div><span class="num">141</span><span class="lbl">Polygons traced</span></div>
