@@ -130,9 +130,10 @@
   /* ML / image showcase */
   .showcase{margin-top:64px;}
   .showcase-img-wrap{
-    position:relative;border-radius:2px;overflow:hidden;border:1px solid var(--line);
+    position:relative;border-radius:2px;border:1px solid var(--line);
     margin-bottom:28px;
   }
+  .showcase-img-wrap .img-clip{overflow:hidden;border-radius:2px;}
   .showcase-img-wrap img{
     width:100%;display:block;filter:saturate(0.92) contrast(1.05);
     transform:scale(1.02);transition:transform 1.2s cubic-bezier(.16,1,.3,1),filter .6s ease;
@@ -143,6 +144,39 @@
     background:rgba(10,9,8,0.75);backdrop-filter:blur(6px);padding:7px 12px;border:1px solid var(--line);
     color:var(--gold-bright);z-index:2;
   }
+  .showcase-img-wrap .tag-hint{
+    left:auto;right:16px;color:var(--ink-dim);font-weight:400;animation:hint-pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes hint-pulse{0%,100%{opacity:0.55;}50%{opacity:1;}}
+
+  /* hover hotspots — vegetation classification demo */
+  .hotspot{
+    position:absolute;z-index:3;cursor:pointer;
+    background:rgba(217,163,90,0.02);
+    box-shadow:0 0 0 1px rgba(217,163,90,0.14);
+    transition:background .3s ease, box-shadow .3s ease;
+  }
+  .hotspot:hover{
+    background:rgba(217,163,90,0.14);
+    box-shadow:0 0 0 1.5px rgba(217,163,90,0.65), 0 0 28px rgba(217,163,90,0.3);
+  }
+  .hotspot .tip{
+    position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%) translateY(6px);
+    width:216px;white-space:normal;text-align:left;
+    background:rgba(10,9,8,0.94);backdrop-filter:blur(10px);border:1px solid var(--line);
+    padding:14px 16px;opacity:0;pointer-events:none;z-index:6;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .hotspot:hover .tip{opacity:1;transform:translateX(-50%) translateY(0);}
+  .hotspot .tip::after{
+    content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:rgba(10,9,8,0.94);
+  }
+  .tip-type{font-family:'Fraunces',serif;font-style:italic;font-size:1rem;color:var(--gold-bright);display:block;margin-bottom:6px;}
+  .tip-risk{font-size:0.84rem;color:var(--ink);display:block;}
+  .tip-risk strong{color:var(--gold-bright);font-weight:600;}
+  .tip-note{font-size:0.65rem;color:var(--ink-dim);display:block;margin-top:8px;letter-spacing:0.02em;line-height:1.4;}
+  .hotspot-legend{font-size:0.78rem;color:var(--ink-dim);margin-top:-8px;margin-bottom:28px;line-height:1.6;max-width:62ch;}
   .stat-row{
     display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:28px;margin-top:36px;
     border-top:1px solid var(--line);padding-top:32px;
@@ -284,15 +318,29 @@
   <p class="lede reveal">Manual digitization doesn't scale to an entire river system. My focus is training a U-Net semantic segmentation model — building on Stanford's DeLeo Lab schisto-vegetation work — to classify vegetation type directly from drone orthomosaics, then validating it against the hand-annotated ArcGIS maps below.</p>
 
   <div class="showcase">
-    <div class="showcase-img-wrap reveal">
+    <div class="showcase-img-wrap reveal hotspot-demo">
       <span class="tag">Raw field tile — Apojola</span>
-      <img src="apojola-annotation-2.jpg" alt="Raw drone orthomosaic tile of the Apojola survey site showing water and vegetation" loading="lazy">
+      <span class="tag tag-hint">Hover the vegetation ↝</span>
+      <div class="img-clip"><img src="apojola-annotation-2.jpg" alt="Raw drone orthomosaic tile of the Apojola survey site showing water and vegetation" loading="lazy"></div>
+      <div class="hotspot" style="left:26%;top:46%;width:12%;height:44%;border-radius:48% 42% 55% 45%/44% 56% 40% 52%;">
+        <div class="tip"><span class="tip-type">Emergent vegetation</span><span class="tip-risk">Predicted schisto risk: <strong>74%</strong></span><span class="tip-note">Demo prediction — model still in training (Phase 2)</span></div>
+      </div>
+      <div class="hotspot" style="left:38%;top:32%;width:20%;height:56%;border-radius:50%;">
+        <div class="tip"><span class="tip-type">Submergent vegetation</span><span class="tip-risk">Predicted schisto risk: <strong>91%</strong></span><span class="tip-note">Demo prediction — model still in training (Phase 2)</span></div>
+      </div>
+      <div class="hotspot" style="left:57%;top:2%;width:18%;height:82%;border-radius:45% 55% 50% 50%/55% 45% 55% 45%;">
+        <div class="tip"><span class="tip-type">Emergent vegetation</span><span class="tip-risk">Predicted schisto risk: <strong>66%</strong></span><span class="tip-note">Demo prediction — model still in training (Phase 2)</span></div>
+      </div>
+      <div class="hotspot" style="left:34%;top:56%;width:6%;height:26%;border-radius:50%;">
+        <div class="tip"><span class="tip-type">Submergent vegetation</span><span class="tip-risk">Predicted schisto risk: <strong>88%</strong></span><span class="tip-note">Demo prediction — model still in training (Phase 2)</span></div>
+      </div>
     </div>
     <div class="showcase-img-wrap reveal">
       <span class="tag">Digitized · ArcGIS polygons</span>
-      <img src="apojola-annotation-1.jpg" alt="Digitized ArcGIS map of the Apojola site with polygon outlines classifying emergent and submergent vegetation" loading="lazy">
+      <div class="img-clip"><img src="apojola-annotation-1.jpg" alt="Digitized ArcGIS map of the Apojola site with polygon outlines classifying emergent and submergent vegetation" loading="lazy"></div>
     </div>
   </div>
+  <p class="hotspot-legend reveal">Hover the vegetation clusters above for a demo of the classification + risk-scoring UI. The segmentation model (U-Net) is still in training — these percentages are illustrative, not live predictions.</p>
 
   <div class="stat-row reveal">
     <div><span class="num">141</span><span class="lbl">Polygons traced</span></div>
